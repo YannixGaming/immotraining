@@ -1,1 +1,40 @@
 
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ImmoTraining</title>
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+  <header>
+    <h1>🏡 ImmoTraining</h1>
+    <p>TON ACADEMIE IMMOBILIERE</p>
+  </header>
+
+  <main>
+    <section class="welcome">
+      <h2>Bienvenue dans ton agence !</h2>
+      <p>Apprends à devenir un professionnel de l'immobilier.</p>
+      <button onclick="startGame()">🎯 Commencer une mission</button>
+    </section>
+
+    <section class="stats">
+      <div>⭐ Niveau<br><strong>Débutant</strong></div>
+      <div>🏆 Missions réussies<br><strong>0</strong></div>
+      <div>📈 Progression<br><strong>0 %</strong></div>
+    </section>
+
+    <section class="menu">
+      <h2>Mon espace de formation</h2>
+      <button onclick="startGame()">📚 Mes missions</button>
+      <button onclick="afficherCatalogue()">🏠 Catalogue immobilier</button>
+      <button onclick="alert('Tes résultats arriveront bientôt !')">🏆 Mes résultats</button>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
