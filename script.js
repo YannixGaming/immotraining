@@ -92,30 +92,54 @@ const biensImmobiliers = [
   }
 ];
 
+let bienSelectionne = null;
+
+function choisirBien(index) {
+  bienSelectionne = biensImmobiliers[index];
+  startGame();
+}
+
 function startGame() {
+  if (!bienSelectionne) {
+    alert("Choisis d'abord un bien immobilier dans le catalogue !");
+    afficherCatalogue();
+    return;
+  }
+
+  const bien = bienSelectionne;
+
   document.querySelector("main").innerHTML = `
     <section class="welcome">
-      <h2>🏡 Mission 1 : vendre une maison</h2>
-      <p>Tu es agent immobilier. Un propriétaire te confie sa maison à vendre.</p>
+      <h2>🏡 Mission : vendre un bien immobilier</h2>
+
+      <p>Tu es agent immobilier. Un propriétaire te confie ce bien à vendre.</p>
 
       <h3>📍 Le bien immobilier</h3>
-      <p><strong>Localisation :</strong> Avignon</p>
-      <p><strong>Prix :</strong> 285 000 €</p>
-      <p><strong>Surface :</strong> 120 m²</p>
-      <p><strong>Chambres :</strong> 4</p>
-      <p><strong>Extérieur :</strong> Jardin de 350 m²</p>
-      <p><strong>Autres informations :</strong> Garage, terrasse et cuisine équipée.</p>
+
+      <img src="${bien.photo}" alt="${bien.type}"
+        style="width:100%; max-width:500px; border-radius:12px;">
+
+      <p><strong>Type :</strong> ${bien.type}</p>
+      <p><strong>Localisation :</strong> ${bien.ville}</p>
+      <p><strong>Prix :</strong> ${bien.prix.toLocaleString("fr-FR")} €</p>
+      <p><strong>Surface :</strong> ${bien.surface} m²</p>
+      <p><strong>Chambres :</strong> ${bien.chambres}</p>
+      <p><strong>Autres informations :</strong> ${bien.detail}</p>
 
       <h3>✍️ À toi de jouer !</h3>
-      <p>Rédige une annonce immobilière professionnelle.</p>
+
+      <p>Rédige une annonce immobilière professionnelle pour ce bien.</p>
 
       <textarea id="annonce" rows="8"
-        placeholder="Rédige ton annonce ici..."
+        placeholder="Présente ce logement, son prix, sa surface et ses avantages..."
         style="width:100%; padding:12px; font-size:16px;"></textarea>
 
       <br>
+
       <button onclick="corrigerAnnonce()">Valider mon annonce</button>
+
       <div id="resultat"></div>
+
       <button onclick="afficherCatalogue()">Retour au catalogue</button>
     </section>
   `;
@@ -130,28 +154,54 @@ function corrigerAnnonce() {
     return;
   }
 
+  const bien = bienSelectionne;
   const texte = annonce.toLowerCase();
+
+  const prixFormate = bien.prix.toLocaleString("fr-FR")
+    .replace(/\s/g, "");
+
+  const texteSansEspaces = texte.replace(/\s/g, "");
+
   const criteres = [
-    ["avignon", "Localisation"],
-    ["285", "Prix"],
-    ["120", "Surface"],
-    ["chambre", "Chambres"],
-    ["jardin", "Jardin"],
-    ["garage", "Garage"],
-    ["terrasse", "Terrasse"]
+    ["Localisation", texte.includes(bien.ville.toLowerCase())],
+    ["Prix", texteSansEspaces.includes(String(bien.prix)) ||
+      texteSansEspaces.includes(prixFormate)],
+    ["Surface", texteSansEspaces.includes(String(bien.surface) + "m²")],
+    ["Chambres", texte.includes(String(bien.chambres)) &&
+      texte.includes("chambre")],
+    ["Type de bien", texte.includes(bien.type.toLowerCase())],
+    ["Équipements et caractéristiques",
+      bien.detail.toLowerCase().split(/[, ]+/)
+        .filter(mot => mot.length > 3)
+        .some(mot => texte.includes(mot))],
+    ["Présentation attractive",
+      ["idéal", "lumineux", "spacieux", "agréable",
+       "magnifique", "charme", "calme", "exceptionnel"]
+        .some(mot => texte.includes(mot))]
   ];
 
-  const reussites = criteres.filter(c => texte.includes(c[0]));
+  const reussites = criteres.filter(c => c[1]);
   const note = Math.round(reussites.length / criteres.length * 10);
 
   resultat.innerHTML = `
     <h2>🏆 Résultat de ta mission</h2>
     <h1>${note}/10</h1>
-    <p>Tu as intégré ${reussites.length} informations sur 7.</p>
+
+    <p>Tu as intégré ${reussites.length} critères sur 7.</p>
+
     <p><strong>Informations présentes :</strong>
-    ${reussites.map(c => c[1]).join(", ") || "Aucune"}.</p>
-    <p>${note >= 8 ? "Excellent travail !" : "Continue à progresser : pense à intégrer toutes les caractéristiques du bien."}</p>
+    ${reussites.map(c => c[0]).join(", ") || "Aucune"}.</p>
+
+    <p><strong>Informations à améliorer :</strong>
+    ${criteres.filter(c => !c[1]).map(c => c[0]).join(", ") || "Aucune"}.</p>
+
+    <p>${note >= 8
+      ? "Excellent travail ! Tu progresses comme un vrai agent immobilier."
+      : "Continue à progresser : pense à intégrer les caractéristiques du bien et à rendre ton annonce attractive."}
+    </p>
+
     <button onclick="startGame()">Recommencer</button>
+    <button onclick="afficherCatalogue()">Choisir un autre bien</button>
   `;
 }
 
@@ -168,24 +218,24 @@ function afficherCatalogue() {
       ${biensImmobiliers.map((bien, index) => `
         <div>
           <img src="${bien.photo}" alt="${bien.type}"
-          style="width:100%; height:180px; object-fit:cover; border-radius:12px;">
+            style="width:100%; height:180px; object-fit:cover; border-radius:12px;">
+
           <h3>${bien.type}</h3>
           <p>📍 ${bien.ville}</p>
           <p>💶 ${bien.prix.toLocaleString("fr-FR")} €</p>
           <p>📐 ${bien.surface} m²</p>
           <p>🛏️ ${bien.chambres} chambre(s)</p>
           <p>${bien.detail}</p>
-          <button onclick="choisirBien(${index})">Choisir ce bien</button>
+
+          <button onclick="choisirBien(${index})">
+            Choisir ce bien
+          </button>
         </div>
       `).join("")}
     </section>
+
     <button onclick="retourAccueil()">🏠 Accueil</button>
   `;
-}
-
-function choisirBien(index) {
-  const bien = biensImmobiliers[index];
-  alert("Tu as choisi : " + bien.type + " à " + bien.ville);
 }
 
 function retourAccueil() {
